@@ -38,21 +38,36 @@ There is no cable between the plane and the remote. End-to-end latency is domina
 - **nRF24L01+:** channel 80, hardware CRC and auto-ACK.
 - **Servos** on TIM3 PWM (50 Hz, 1000–2000 µs), powered from a separate 5 V rail (see below).
 
-*Prototype on perfboard. The next step is a custom carrier PCB for the Black Pill.*
-
 ## Problems I ran into
 
-Most of the problems in this project were wiring problems: loose jumpers, long wires, shared power. This is why the next step is a PCB, especially for the Black Pill side.
+Most of the problems in this project were wiring problems: loose jumpers, long wires, shared power. This is why I moved to a PCB, especially for the Black Pill side.
 
 **Servo current resetting the nRF24.** When a servo starts moving it draws a short current spike. On a shared supply this dropped the voltage enough to reset the nRF24, and the command link was lost. The fix:
 - The servos take 5 V from a Seeed XIAO ESP32-S3, powered from its own USB port on the power bank, not from the Black Pill.
 - The servo rail has 4 × 100 µF electrolytic capacitors in parallel (~400 µF) for the large dips, and a 100 nF ceramic for fast noise from the motor.
 - All grounds are connected.
 
+## Carrier PCB
+
+<img width="550" alt="Black Pill carrier PCB" src="blackpill_pcb/blackpill.png" />
+
+The perfboard worked, but the wiring caused most of my problems, so I designed a carrier board for the plane in KiCad. It's a 2-layer board, made and SMD-assembled by JLCPCB. I solder the sockets and connectors myself.
+
+Every module plugs into a socket: Black Pill, MPU6050, BMP280, GPS, nRF24, CC1101 and the XIAO ESP32-S3. The board can run from USB-C (power bank) or a 3S LiPo. Servos and logic get separate 5 V rails, each from its own buck module, so servo current spikes can't reset the radios again. The radios and sensors have their own 3.3 V regulator. The board also measures the battery voltage and has headers for 3 servos and the ESC. The ESP32 is wired to the Black Pill's UART, NRST and BOOT0 for wireless flashing later.
+
+The KiCad project and the files I sent to JLCPCB are in [`blackpill_pcb/`](blackpill_pcb/).
+
+**Things to remember for this first version:**
+- The buck modules are adjustable, so I have to set them to 5.0 V before connecting them.
+- The ESP32 only gets power when the ESP_PWR jumper is on.
+- The GPS gets its 5 V through the Black Pill, so it only works with the Black Pill plugged in.
+- There's no capacitor right next to the nRF24 and CC1101 sockets. If the link drops, I'll add one by hand.
+- At order time I swapped C3 for another part and fixed the C3 and U1 rotations in JLCPCB's tool. The KiCad files don't have these changes yet.
+
 ## Next steps
 
-- **Custom PCB** for the Black Pill, the sensors and the power rails.
-- **Wireless programming (planned, not started):** the XIAO ESP32-S3 on the plane, connected to the Black Pill's USART1 (PA9/PA10) and NRST, as a Wi-Fi bridge to flash and control the Black Pill. Today every update needs SWD cables to the Nucleo's ST-Link.
+- **Carrier PCB:** ordered. Next: assembly and testing.
+- **Wireless programming (planned, not started):** the XIAO ESP32-S3 on the plane, connected to the Black Pill's USART1 (PA9/PA10), NRST and BOOT0, as a Wi-Fi bridge to flash and control the Black Pill. Today every update needs SWD cables to the Nucleo's ST-Link.
 - **RF analysis with an RTL-SDR:** spectrum of both links, the ~50 kHz offset seen on the CC1101, signal strength against distance.
 - **Gyro + accelerometer fusion** (complementary filter) for attitude.
 - **A hardware watchdog** (IWDG).
