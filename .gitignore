@@ -4,3 +4,13 @@ venv/
 __pycache__/
 *.csv
 logs/
+
+# KiCad
+*-backups/
+*.lck
+fp-info-cache
+*.kicad_prl
+_autosave-*
+
+# Keep PCB production files (BOM/CPL)
+!blackpill_pcb/**/*.csv

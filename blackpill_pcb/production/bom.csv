@@ -1,0 +1,33 @@
+﻿Designator,Footprint,Quantity,Value,LCSC Part #
+C1,0805,1,1u,C28323
+C2,0805,1,10u,C15850
+C3,CP_Elec_8x10.5,1,470u,C2164015
+"C4, C5",0805,2,100n,C49678
+"D1, D2, D3, D4, D5",D_SMA,5,ss34,C8678
+D6,0805,1,RED,C84256
+"D7, D8",0805,2,GREEN,C2297
+J1,PinSocket_1x08_P2.54mm_Vertical,1,mpu6050,
+J10,PinSocket_1x20_P2.54mm_Vertical,1,blackpill R,
+J11,PinSocket_1x20_P2.54mm_Vertical,1,blackpill L,
+J12,PinSocket_1x04_P2.54mm_Vertical,1,GPS,
+J13,PinHeader_1x03_P2.54mm_Vertical,1,motor,
+J14,AMASS_XT30PW-M_1x02_P2.50mm_Horizontal,1,lipo,
+J15,PinHeader_1x04_P2.54mm_Vertical,1,buck 2,
+J16,USB_C_Receptacle_GCT_USB4125-xx-x_6P_TopMnt_Horizontal,1,USB_C_Receptacle_PowerOnly_6P,C3151650
+J17,PinHeader_1x04_P2.54mm_Vertical,1,buck 1,
+J18,PinHeader_1x02_P2.54mm_Vertical,1,ESP_PWR,
+J2,PinSocket_1x06_P2.54mm_Vertical,1,bmp280,
+J3,PinHeader_1x03_P2.54mm_Vertical,1,servo1,
+J4,PinHeader_1x03_P2.54mm_Vertical,1,servo2,
+J5,PinHeader_1x03_P2.54mm_Vertical,1,servo3,
+J6,PinSocket_2x04_P2.54mm_Vertical,1,nrf24,
+J7,PinSocket_2x04_P2.54mm_Vertical,1,cc1101,
+J8,PinSocket_1x07_P2.54mm_Vertical,1,esp32-s3 R,
+J9,PinSocket_1x07_P2.54mm_Vertical,1,esp32-s3 L,
+"R1, R2, R3, R4",0805,4,220,C17557
+R10,0805,1,10k,C17414
+"R11, R12, R13, R5, R6",0805,5,1k,C17513
+"R7, R8",0805,2,5.1k,C27834
+R9,0805,1,33k,C17633
+TP1,TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TestPoint,
+U1,SOT-23-5,1,AP2112K-3.3,C51118
