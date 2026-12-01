@@ -73,7 +73,7 @@ Both boards are ordered from JLCPCB. I'm waiting for them to arrive, then I'll a
     <td align="center"><img width="440" alt="Remote carrier PCB" src="pcb/nucleo_remote/nucleo_remote.png" /></td>
   </tr>
   <tr>
-    <td align="center"><b>1. Plane carrier PCB</b> (my design)</td>
+    <td align="center"><b>1. Plane carrier PCB</b> 
     <td align="center"><b>2. Remote carrier PCB</b></td>
   </tr>
 </table>
@@ -122,9 +122,8 @@ The KiCad project and the Gerbers I sent to JLCPCB are in [`pcb/nucleo_remote/`]
 ## Next steps
 
 - **PCBs:** both ordered. Next: assembly and testing, then the code changes below.
-- **Wireless programming (planned, not started):** the XIAO ESP32-S3 on the plane, connected to the Black Pill's USART1 (PA9/PA10), NRST and BOOT0, as a Wi-Fi bridge to flash and control the Black Pill. Today every update needs SWD cables to the Nucleo's ST-Link.
+- **Wireless programming :** the XIAO ESP32-S3 on the plane, connected to the Black Pill's USART1 (PA9/PA10), NRST and BOOT0, as a Wi-Fi bridge to flash and control the Black Pill. Today every update needs SWD cables to the Nucleo's ST-Link.
 - **RF analysis with an RTL-SDR:** spectrum of both links, the ~50 kHz offset seen on the CC1101, signal strength against distance.
-- **Gyro + accelerometer fusion** (complementary filter) for attitude.
 - **A hardware watchdog** (IWDG).
 
 ## How I built it
