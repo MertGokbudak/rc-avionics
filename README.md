@@ -38,29 +38,29 @@ There is no cable between the plane and the remote. End-to-end latency is domina
 ## Remote and ground station
 
 - **STM32F446 Nucleo:** 50 Hz control loop on a TIM5 microsecond timebase. Reads the joystick and the pot with ADC1, sends a 7-byte command over the nRF24 and checks its auto-ACK (TX_DS) to report command-link status.
-- **Shared SPI1 bus (4 MHz)** for the ILI9341 LCD, the nRF24 and the CC1101, with a separate chip select for each.
-- **2.8" ILI9341 LCD:** link status for both directions (CMD from nRF24 ACKs, TEL from a 0.5 s packet timeout), attitude, altitude, temperature, GPS (masked), speed and course. One line is redrawn per loop iteration, so drawing never blocks the radios.
+- **Shared SPI1 bus:** for the ILI9341 LCD, the nRF24 and the CC1101, with a separate chip select for each.
+- **2.8" ILI9341 LCD:** link status for both directions (CMD from nRF24 ACKs, TEL from a 0.5 s packet timeout), attitude, altitude, temperature, GPS (masked), speed and course. One line is redrawn per loop iteration for efficiency.
 - **USB to the Pi:** each telemetry packet is forwarded on USART2 through the ST-Link virtual COM port at 115200 baud, framed as `AA 55 | 20 bytes | XOR`.
 - **Raspberry Pi 5:** a Python thread reads the serial port, resynchronizes on `AA 55`, verifies the checksum and unpacks the frame with `struct`. Flask serves the page and a JSON endpoint that the page polls at 10 Hz.
 
 ## Plane electronics
 
 - **STM32F411 Black Pill:** flight computer, 10 Hz sensor and telemetry cycle.
-- **MPU6050** (I2C1, 0x68): roll and pitch from the accelerometer (gyro fusion is the next step).
+- **MPU6050** (I2C1, 0x68): roll and pitch from the accelerometer.
 - **BMP280** (I2C1, 0x76): Bosch compensation formulas implemented from the datasheet; relative altitude against a ground reference taken after the IIR filter settles.
 - **NEO-6M GPS** (USART2 RX interrupt): NMEA RMC parser for position, speed and course.
-- **CC1101:** 434.4 MHz, GFSK 38.4 kbps, ±20.6 kHz deviation, fixed-length packets with hardware CRC.
-- **nRF24L01+:** channel 80 (2480 MHz), hardware CRC and auto-ACK.
+- **CC1101:** 434.4 MHz fixed-length packets with hardware CRC.
+- **nRF24L01+:** 2480 MHz, hardware CRC and auto-ACK.
 - **Servos** on TIM3 PWM (50 Hz, 1000–2000 µs), powered from a separate 5 V rail (see below).
 
 ## Problems I ran into
 
-Most of the problems in this project were wiring problems: loose jumpers, long wires, shared power. This is why I moved to PCBs.
+Most of the problems in this project were wiring problems: loose jumpers, long wires, shared power. And the prototype was to0 heavy for plane, so I moved to PCBs.
 
 **Servo current resetting the nRF24.** When a servo starts moving it draws a short current spike. On a shared supply this dropped the voltage enough to reset the nRF24, and the command link was lost. The fix:
 
 - The servos take 5 V from a Seeed XIAO ESP32-S3, powered from its own USB port on the power bank, not from the Black Pill.
-- The servo rail has 4 × 100 µF electrolytic capacitors in parallel (~400 µF) for the large dips, and a 100 nF ceramic for fast noise from the motor.
+- The servo rail has 4 × 100 µF electrolytic capacitors in parallel (~400 µF) for the large dips, and a 100 nF ceramic.
 - All grounds are connected.
 
 ## PCBs
@@ -69,30 +69,30 @@ Both boards are ordered from JLCPCB. I'm waiting for them to arrive, then I'll a
 
 <table>
   <tr>
-    <td align="center"><img width="330" alt="Plane carrier PCB" src="pcb/blackpill_plane/blackpill.png" /></td>
-    <td align="center"><img width="440" alt="Remote carrier PCB" src="pcb/nucleo_remote/nucleo_remote.png" /></td>
+    <td align="center"><img width="440" alt="Plane carrier PCB" src="pcb/blackpill_plane/blackpill.png" /></td>
+    <td align="center"><img width="330" alt="Remote carrier PCB" src="pcb/nucleo_remote/nucleo_remote.png" /></td>
   </tr>
   <tr>
-    <td align="center"><b>1. Plane carrier PCB</b> 
+    <td align="center"><b>1. Plane carrier PCB</b></td>
     <td align="center"><b>2. Remote carrier PCB</b></td>
   </tr>
 </table>
 
 ### 1. Plane carrier PCB
 
-The perfboard worked, but the wiring caused most of my problems, so I designed a carrier board for the plane in KiCad. It's a 2-layer board, made and SMD-assembled by JLCPCB. I solder the sockets and connectors myself.
+The perfboard worked, but the wiring caused most of my problems, so I designed a carrier board for the plane in KiCad. It's a 2-layer board. I will solder the sockets and connectors myself.
 
 What's on the board:
 
-- **Sockets for every module:** Black Pill, MPU6050, BMP280, GPS, nRF24, CC1101 and the XIAO ESP32-S3. A broken module can be swapped without soldering.
+- **Sockets for every module:** Black Pill, MPU6050, BMP280, GPS, nRF24, CC1101 and the XIAO ESP32-S3. A broken module can be swapped without soldering or used in other projects.
 - **Two power inputs:** USB-C (power bank) or a 3S LiPo.
 - **Two separate 5 V rails,** one for the servos and one for the logic, each from its own buck module. Servo current spikes can't reset the radios again.
 - **Own 3.3 V regulator** for the radios and sensors.
-- **Battery voltage measurement** through a resistor divider on PA1.
+- **Battery voltage measurement** through a resistor divider on PA1 (for the lipo battery).
 - **Headers for 3 servos and the ESC.**
 - **ESP32 wired to the Black Pill's UART, NRST and BOOT0,** for wireless flashing later.
 
-The KiCad project and the files I sent to JLCPCB are in [`pcb/blackpill_plane/`](pcb/blackpill_plane/).
+The KiCad project and the files are in [`pcb/blackpill_plane/`](pcb/blackpill_plane/).
 
 **Things to remember for this first version:**
 
@@ -104,27 +104,23 @@ The KiCad project and the files I sent to JLCPCB are in [`pcb/blackpill_plane/`]
 
 ### 2. Remote carrier PCB
 
-I wanted to see how well an AI can design a PCB today, so I gave Claude my pin map and the list of modules for the remote, and it designed this board. It's a simple board, but the result was good: it follows my pin map, passes the design rule check, and JLCPCB accepted it.
+I wanted to see how well an AI can design a PCB today, so I gave an AI my pin map and the list of modules for the remote, and it designed this board. It's a simple board, but the result was good: it follows my pin map, passes the design rule check, and the manufacturer accepted it.
 
 - **2-layer, 170 × 98 mm,** ground fill on both sides.
-- **The Nucleo plugs in from below** through its two morpho headers (2 × 19). The Arduino headers are not used: the morpho headers carry the same pins.
+- **The Nucleo plugs in from below** through its two morpho headers (2 × 19). The Arduino headers are not used: the morpho headers carry the same pins .
 - **Everything else plugs in on top:** the LCD, nRF24, CC1101, two joysticks and the throttle pot.
 - **Capacitors:** 100 µF + 100 nF next to the radios and the LCD, and a 100 nF filter on each of the 5 analog inputs.
 
-The KiCad project and the Gerbers I sent to JLCPCB are in [`pcb/nucleo_remote/`](pcb/nucleo_remote/).
+The KiCad project and the Gerbers I sent to manufacturer are in [`pcb/nucleo_remote/`](pcb/nucleo_remote/).
 
-**Things to remember:**
-
-- JP1 on the board (LCD SDO → MISO) stays open.
-- The LCD backlight is tied to 3.3 V, so its brightness can't be changed in software.
-- Powered from a laptop's USB: Nucleo JP5 on U5V, Nucleo JP1 off. From a power bank: Nucleo JP1 on, because a power bank doesn't enumerate the ST-Link and the STM32 would stay off.
 
 ## Next steps
 
 - **PCBs:** both ordered. Next: assembly and testing, then the code changes below.
-- **Wireless programming :** the XIAO ESP32-S3 on the plane, connected to the Black Pill's USART1 (PA9/PA10), NRST and BOOT0, as a Wi-Fi bridge to flash and control the Black Pill. Today every update needs SWD cables to the Nucleo's ST-Link.
-- **RF analysis with an RTL-SDR:** spectrum of both links, the ~50 kHz offset seen on the CC1101, signal strength against distance.
+- **Wireless programming:** the XIAO ESP32-S3 on the plane, connected to the Black Pill's USART1 (PA9/PA10), NRST and BOOT0, as a Wi-Fi bridge to flash and control the Black Pill. Today every update needs SWD cables to the Nucleo's ST-Link.
+- **RF analysis with an RTL-SDR:** spectrum of both links, signal strength against distance.
 - **A hardware watchdog** (IWDG).
+- **Ground station:** update the Python reader for the new 21-byte telemetry packet, after the Black Pill and Nucleo changes.
 
 ## How I built it
 
@@ -135,7 +131,7 @@ My goal was to learn embedded systems by building a real project. I wrote the co
 - **Both main programs:** control loop, command and telemetry packets, failsafe, link status, screen layout, USB framing.
 - **Hardware:** wiring, power, assembly, and all testing and debugging on the real boards.
 
-Some parts were written with the help of an AI assistant (Claude): the BMP280, CC1101, nRF24, LCD and GPS drivers, the I2C timeouts and bus recovery, and the Raspberry Pi web page and server.
+Some parts and some debugging were done with the help of an AI assistant: the BMP280, CC1101, nRF24, LCD and GPS drivers, the I2C timeouts and bus recovery, and the Raspberry Pi web page and server.
 
 ## Pin connections
 
@@ -257,7 +253,7 @@ The PCBs keep every pin above. The changes below are needed for the new boards a
    - **Disarm:** press both buttons again. This works at any throttle, so the motor can always be stopped.
    - The code reacts to the moment both buttons go down, not to holding them, so holding the buttons doesn't switch the state on and off.
    - At startup the plane is disarmed and the ESC gets 1000 µs (motor off). Most ESCs need this to start.
-3. **Failsafe for the motor.** If no command arrives for 0.5 s, the servos still go to center (1500 µs), but the ESC goes to 1000 µs (motor off, not half throttle) and the plane disarms. To run the motor again, the pilot has to arm it again.
+3. **Failsafe for the motor.** If no command arrives for 0.5 s, the servos still go to center (1500 µs), but the ESC goes to 1000 µs (motor off) and the plane disarms. To run the motor again, the pilot has to arm it again.
 4. **Bigger telemetry packet: 20 → 21 bytes.** The arming state is added as the last byte, so the remote can show it:
 
    | Byte | Value | Unit |
@@ -272,8 +268,3 @@ The PCBs keep every pin above. The changes below are needed for the new boards a
    | 18–19 | course | 0.1° |
    | 20 | armed | 0 / 1 |
 
-### Ground station
-
-The USB frame becomes `AA 55 | 21 bytes | XOR`. The Python reader reads 22 bytes after `AA 55` instead of 21, checks the XOR over the first 21, and unpacks them with `'<hhhhiihhB'`. The last value is the arming state.
-
-**All three sides must change together.** The nRF24 and the CC1101 use fixed packet lengths. If one side expects 7 bytes and the other sends 12, the packets are dropped and the link shows LOST.
