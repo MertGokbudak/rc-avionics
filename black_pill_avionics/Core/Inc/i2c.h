@@ -3,6 +3,7 @@
 
 #include "stm32f4xx.h"
 
+// MPU6050 0x68- BMP280 0x76
 void I2C_init(I2C_TypeDef *i2c);
 
 

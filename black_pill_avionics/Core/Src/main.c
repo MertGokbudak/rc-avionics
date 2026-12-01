@@ -10,14 +10,16 @@
 #include "cc1101.h"
 #include "gps.h"
 
-#define CMD_LEN    7
-#define TELEM_LEN  20
+#define CMD_LEN 12
+#define TELEM_LEN 21
 
-// MPU6050 0x68- BMP280 0x76
+uint8_t armed;        // motor allowed
+uint8_t combo_last;   // both buttons were held in the last packet
+
 
 uint8_t  cmd[CMD_LEN];
-uint16_t joy_x, joy_y, pot;
-uint8_t  button;
+uint16_t joy_x, joy_y, pot, joy2_x, joy2_y;
+uint8_t  button, button2;
 uint32_t last_cmd;
 
 int16_t  ax, ay, az;
@@ -42,12 +44,18 @@ void spi1_init(void)
 
 void servo_init(void)
 {
-	gpio_init(GPIOB, 4, gpio_af, gpio_push_pull, 2); // TIM3 CH1
-	gpio_init(GPIOB, 5, gpio_af, gpio_push_pull, 2);// TIM3 CH2
+	gpio_init(GPIOB, 4, gpio_af, gpio_push_pull, 2); // TIM3 CH1  servo1
+	gpio_init(GPIOB, 5, gpio_af, gpio_push_pull, 2); // TIM3 CH2  servo2
+	gpio_init(GPIOB, 1, gpio_af, gpio_push_pull, 2); // TIM3 CH4  ESC
+	gpio_init(GPIOB, 6, gpio_af, gpio_push_pull, 2); // TIM4 CH1  servo3
 	pwm_init(TIM3, 1, 15, 19999);
 	pwm_init(TIM3, 2, 15, 19999);
+	pwm_init(TIM3, 4, 15, 19999);
+	pwm_init(TIM4, 1, 15, 19999);
 	pwm_set(TIM3, 1, 1500);
 	pwm_set(TIM3, 2, 1500);
+	pwm_set(TIM4, 1, 1500);
+	pwm_set(TIM3, 4, 1000); // motor off
 }
 
 uint8_t receive_command(void)
@@ -59,9 +67,26 @@ uint8_t receive_command(void)
 	joy_y  = cmd[2] | (cmd[3] << 8);
 	pot    = cmd[4] | (cmd[5] << 8);
 	button = cmd[6];
+	joy2_x  = cmd[7]  | (cmd[8]  << 8);
+	joy2_y  = cmd[9]  | (cmd[10] << 8);
+	button2 = cmd[11];
 
-	pwm_set(TIM3, 1, 1000 + joy_x * 1000 / 4095);
-	pwm_set(TIM3, 2, 1000 + joy_y * 1000 / 4095);
+	uint8_t combo = button && button2;
+	if (combo && !combo_last) {          // both buttons just pressed
+		if (armed)
+			armed = 0;                   // disarm at any throttle
+		else if (pot < 100)
+			armed = 1;                   // arm only at idle throttle
+	}
+	combo_last = combo;
+
+	pwm_set(TIM3, 1, 1000 + joy_x  * 1000 / 4095);   // servo1
+	pwm_set(TIM3, 2, 1000 + joy_y  * 1000 / 4095);   // servo2
+	pwm_set(TIM4, 1, 1000 + joy2_x * 1000 / 4095);   // servo3
+	if (armed)
+		pwm_set(TIM3, 4, 1000 + pot * 1000 / 4095);  // ESC
+	else
+		pwm_set(TIM3, 4, 1000);                      // motor off
 
 	last_cmd = TIM5->CNT;
 
@@ -74,6 +99,10 @@ void check_failsafe(void)
 	if (TIM5->CNT - last_cmd > 500000) {
 		pwm_set(TIM3, 1, 1500);
 		pwm_set(TIM3, 2, 1500);
+		pwm_set(TIM4, 1, 1500);
+		pwm_set(TIM3, 4, 1000);   // motor off
+		armed = 0;                // pot must go back to idle before the motor runs again
+		combo_last = 0;
 	}
 }
 
@@ -122,6 +151,7 @@ void send_telemetry(void)
 	telem[14] = gps_lon >> 16;  telem[15] = gps_lon >> 24;
 	telem[16] = gps_speed;      telem[17] = gps_speed >> 8;
 	telem[18] = gps_course;     telem[19] = gps_course >> 8;   // course (direction)
+	telem[20] = armed;
 
 	cc_send(telem, TELEM_LEN);
 }

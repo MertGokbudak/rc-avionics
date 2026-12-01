@@ -1,0 +1,5 @@
+(version 1)
+# GND THT pads are tied to the pours AND to routed GND tracks, so one thermal spoke is enough.
+(rule "GND thermal spokes"
+  (condition "A.NetName == 'GND'")
+  (constraint min_resolved_spokes 1))

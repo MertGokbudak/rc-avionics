@@ -1,0 +1,3 @@
+(fp_lib_table
+  (lib (name "nucleo_remote")(type "KiCad")(uri "${KIPRJMOD}/nucleo_remote.pretty")(options "")(descr "Nucleo remote shield"))
+)

@@ -125,7 +125,7 @@ void lcd_init(void){
 
 	//direction
 	lcd_cmd(0x36);
-	lcd_data(0x88);
+	lcd_data(0xE8);
 
 	//screen enable
 	lcd_cmd(0x29);
