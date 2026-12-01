@@ -69,8 +69,8 @@ Both boards are ordered from JLCPCB. I'm waiting for them to arrive, then I'll a
 
 <table>
   <tr>
-    <td align="center"><img width="3300" alt="Plane carrier PCB" src="pcb/blackpill_plane/blackpill.png" /></td>
-    <td align="center"><img width="330" alt="Remote carrier PCB" src="pcb/nucleo_remote/nucleo_remote.png" /></td>
+    <td align="center"><img width="440" alt="Plane carrier PCB" src="pcb/blackpill_plane/blackpill.png" /></td>
+    <td align="center"><img width="440" alt="Remote carrier PCB" src="pcb/nucleo_remote/nucleo_remote.png" /></td>
   </tr>
   <tr>
     <td align="center"><b>1. Plane carrier PCB</b></td>
