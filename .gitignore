@@ -13,4 +13,4 @@ fp-info-cache
 _autosave-*
 
 # Keep PCB production files (BOM/CPL)
-!blackpill_pcb/**/*.csv
+!pcb/**/*.csv
