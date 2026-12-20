@@ -4,11 +4,17 @@ I wanted to understand what happens between moving a joystick and seeing a servo
 
 The remote uses a Nucleo F446RE and the receiver uses a Black Pill F411CE. I wrote the firmware in C using the STM32 registers directly. I can control three servos and read the sensor data on the remote's LCD without a Raspberry Pi.
 
-**[Watch the 17-second servo test](media/rc_pcb.mp4)** · [How it works](#how-it-works) · [Firmware](#firmware) · [Pin map](#pin-map) · [Radio packets](#radio-packets) · [PCB files](#pcb-design)
+**[Watch the 17-second servo test](#servo-test)** · [How it works](#how-it-works) · [Firmware](#firmware) · [Pin map](#pin-map) · [Radio packets](#radio-packets) · [PCB files](#pcb-design)
 
-<a href="media/rc_pcb.mp4"><img src="media/front_rc.jpeg" width="420" alt="The remote with its LCD on, the receiver board and the three servos used in the test"></a>
+<a href="#servo-test"><img src="media/front_rc.jpeg" width="720" alt="Three servos on the left, the receiver above them and the remote with its LCD on the right"></a>
+
+## Servo test
+
+https://github.com/user-attachments/assets/5d7f5688-2446-49f7-bfdb-96fec2f8f3a9
 
 In the video, I move one joystick axis at a time. Watch the three white servo arms on the left. Near the end, the display changes from `SAFE` to `ARMED` and back.
+
+[Open the original MP4](https://raw.githubusercontent.com/MertGokbudak/rc-avionics/main/media/rc_pcb.mp4)
 
 **This is a bench test.** The output to the motor controller (ESC) stays low on PB1, even when the screen says `ARMED`.
 
